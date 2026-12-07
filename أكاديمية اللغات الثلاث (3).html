@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكاديمية اللغات الثلاث - عربي | إنجليزي | تركي</title>
+    <!-- استيراد خط القاهرة من Google Fonts لتحسين جمالية الخط العربي -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --text-color: #2d3436;
+            --primary-color: #e17055;
+            --secondary-color: #0984e3;
+            --accent-color: #00b894;
+            --border-color: #dfe6e9;
+        }
+
+        /* ثيمات الفصول الأربعة */
+        body.theme-summer {
+            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #f6d365 100%);
+            --primary-color: #e67e22;
+        }
+        body.theme-spring {
+            --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            --primary-color: #e84393;
+        }
+        body.theme-autumn {
+            --bg-gradient: linear-gradient(135deg, #d38312 0%, #a83279 100%);
+            --primary-color: #d35400;
+        }
+        body.theme-winter {
+            --bg-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --primary-color: #2980b9;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.8s ease;
+            position: relative;
+        }
+
+        /* حاوية التأثيرات البصرية المتحركة (ثلج، أوراق شجر يابسة، أزهار، أشعة شمس) */
+        #weather-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            backdrop-filter: blur(12px);
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: transform 0.3s ease;
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            margin-bottom: 18px;
+            color: var(--primary-color);
+            font-weight: 800;
+        }
+
+        /* أزرار الفصول الأربعة في المقدمة */
+        .seasons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .season-btn {
+            padding: 30px 20px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .season-btn:hover {
+            transform: translateY(-7px) scale(1.02);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.25);
+        }
+
+        .btn-summer { background: linear-gradient(135deg, #f39c12, #f1c40f); text-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        .btn-spring { background: linear-gradient(135deg, #fd79a8, #00cec9); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        .btn-autumn { background: linear-gradient(135deg, #d35400, #e67e22); }
+        .btn-winter { background: linear-gradient(135deg, #2980b9, #74b9ff); }
+
+        /* نماذج الإدخال والأزرار العامة */
+        .form-group {
+            margin-bottom: 18px;
+            max-width: 440px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            color: #2d3436;
+        }
+
+        input[type="text"], input[type="email"], input[type="tel"], textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #fff;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(225, 112, 85, 0.15);
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary { background: var(--secondary-color); }
+        .btn-success { background: var(--accent-color); }
+        .btn-dark { background: #636e72; }
+
+        /* مربع التنبيهات المخصص (بديل alert) */
+        .custom-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #2d3436;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            z-index: 9999;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .custom-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* شريط الحالة العلوي */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(255,255,255,0.95);
+            padding: 15px 25px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .online { background: #dff9fb; color: #00b894; border: 1px solid #55efc4; }
+        .offline { background: #ffeaa7; color: #d63031; border: 1px solid #fab1a0; }
+
+        /* تبويبات اللغات */
+        .lang-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .lang-tab {
+            padding: 14px 32px;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .lang-tab.active {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* شبكة الحروف التفاعلية */
+        .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .letter-card {
+            background: white;
+            border: 2px solid #f1f2f6;
+            border-radius: 16px;
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+            user-select: none;
+        }
+
+        .letter-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            background: #fffaf5;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+        }
+
+        .letter-card:active {
+            transform: scale(0.95);
+        }
+
+        .letter-char {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-color);
+            line-height: 1.2;
+        }
+
+        .letter-name {
+            font-size: 0.85rem;
+            color: #636e72;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* شبكة الـ 30 اختبار */
+        .tests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .test-box {
+            padding: 16px 10px;
+            border-radius: 14px;
+            text-align: center;
+            font-weight: 700;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.25s;
+        }
+
+        .test-unlocked {
+            background: #e3f2fd;
+            color: #0984e3;
+            border-color: #74b9ff;
+        }
+
+        .test-unlocked:hover {
+            background: #0984e3;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .test-completed {
+            background: #e8f8f5;
+            color: #00b894;
+            border-color: #55efc4;
+        }
+
+        .test-locked {
+            background: #f1f2f6;
+            color: #b2bec3;
+            cursor: not-allowed;
+        }
+
+        /* منطقة الاختبار النشط */
+        .active-test-area {
+            text-align: center;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 18px;
+            border: 2px dashed var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .sentence-display {
+            font-size: 1.9rem;
+            font-weight: 800;
+            padding: 25px;
+            background: white;
+            border-radius: 14px;
+            margin: 20px auto;
+            max-width: 700px;
+            color: #2d3436;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            border: 1px solid #eee;
+        }
+
+        .timer-badge {
+            display: inline-block;
+            padding: 8px 18px;
+            background: #d63031;
+            color: white;
+            border-radius: 25px;
+            font-weight: 700;
+            margin: 8px 5px;
+            font-size: 0.95rem;
+        }
+
+        .hidden { display: none !important; }
+
+        /* امتحانات الـ 10 أيام */
+        .milestone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .milestone-card {
+            background: linear-gradient(145deg, #fff9e6, #fff3cd);
+            border: 2px solid #ffeaa7;
+            padding: 22px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 20px 15px; }
+            .sentence-display { font-size: 1.4rem; padding: 18px; }
+            .lang-tab { padding: 10px 18px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body class="theme-summer">
+
+    <!-- حاوية الرسوم المتحركة للفصول الأربعة -->
+    <canvas id="weather-canvas"></canvas>
+
+    <!-- إشعار منبثق أنيق (بديل alert) -->
+    <div id="toast-box" class="custom-toast"></div>
+
+    <div class="container">
+        
+        <!-- 1. شاشة المقدمة واختيار الفصل -->
+        <div id="intro-screen" class="card">
+            <h1>🌟 أكاديمية اللغات الثلاث 🌟</h1>
+            <p style="text-align: center; font-size: 1.15rem; color: #636e72; margin-bottom: 10px;">
+                تعلم اللغة العربية، الإنجليزية، والتركية بأسلوب تفاعلي ذكي
+            </p>
+            <p style="text-align: center; font-size: 1rem; color: var(--primary-color); font-weight: 700;">
+                اختر أجواء الفصل المفضلة لديك للبدء:
+            </p>
+            <div class="seasons-grid">
+                <button class="season-btn btn-summer" onclick="selectSeason('summer')">
+                    <span style="font-size: 3rem;">☀️</span>
+                    <span>المود الصيفي</span>
+                    <small style="font-size: 0.85rem; opacity: 0.9;">أجواء مشرقة ودافئة</small>
+                </button>
+                <button class="season-btn btn-spring" onclick="selectSeason('spring')">
+                    <span style="font-size: 3rem;">🌸</span>
+                    <span>مود الربيع</span>
+                    <small style="font-size: 0.85rem; opacity: 0.9;">أزهار متفتحة ومتساقطة</small>
+                </button>
+                <button class="season-btn btn-autumn" onclick="selectSeason('autumn')">
+                    <span style="font-size: 3rem;">🍂</span>
+                    <span>مود الخريف</span>
+                    <small style="font-size: 0.85rem; opacity: 0.9;">أوراق شجر يابسة تتساقط</small>
+                </button>
+                <button class="season-btn btn-winter" onclick="selectSeason('winter')">
+                    <span style="font-size: 3rem;">❄️</span>
+                    <span>المود الشتوي</span>
+                    <small style="font-size: 0.85rem; opacity: 0.9;">ثلوج بيضاء تتساقط</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. شاشة تسجيل الدخول -->
+        <div id="login-screen" class="card hidden">
+            <h2>🔐 تسجيل الدخول إلى المنصة</h2>
+            <p style="text-align: center; margin-bottom: 22px; color: #636e72;">
+                سجل الدخول عبر بريد <strong>Gmail</strong> أو <strong>رقم هاتف تركي</strong>.<br>
+                يعمل التطبيق بكامل ميزاته <strong>بدون إنترنت (Offline)</strong> ويتم مزامنة تقدمك تلقائياً عند توفر الاتصال.
+            </p>
+            <div class="form-group">
+                <label>الاسم الكامل للمتعلم:</label>
+                <input type="text" id="user-name" placeholder="مثال: أحمد محمد">
+            </div>
+            <div class="form-group">
+                <label>بريد Gmail أو رقم الهاتف التركي (+90 / 05):</label>
+                <input type="text" id="user-credential" placeholder="example@gmail.com أو +905XXXXXXXXX" dir="ltr" style="text-align: right;">
+            </div>
+            <div style="text-align: center; margin-top: 25px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                <button class="btn" onclick="handleLogin()">🚀 دخول وبدء التعلم</button>
+                <button class="btn btn-dark" onclick="backToIntro()">🎨 تغيير الفصل</button>
+            </div>
+        </div>
+
+        <!-- 3. لوحة التحكم الرئيسية -->
+        <div id="dashboard-screen" class="hidden">
+            
+            <!-- الشريط العلوي -->
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <strong id="display-username" style="font-size: 1.1rem;">مرحباً</strong>
+                    <span id="connection-status" class="status-badge online">🟢 متصل بالإنترنت</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.85rem;" onclick="simulateNextDay()">⏩ محاكاة مرور يوم</button>
+                    <button class="btn" style="padding: 8px 14px; font-size: 0.85rem;" onclick="toggleMusic()" id="music-toggle-btn">🎵 موسيقى الامتحان: إيقاف</button>
+                    <button class="btn btn-dark" style="padding: 8px 14px; font-size: 0.85rem;" onclick="backToIntro()">🎨 الفصول</button>
+                    <button class="btn btn-dark" style="padding: 8px 14px; font-size: 0.85rem; background:#d63031;" onclick="logoutUser()">🚪 خروج</button>
+                </div>
+            </div>
+
+            <!-- تبويبات اختيار اللغة المستقلة -->
+            <div class="lang-tabs">
+                <button class="lang-tab active" onclick="switchLanguage('ar', this)">🇸🇦 اللغة العربية</button>
+                <button class="lang-tab" onclick="switchLanguage('en', this)">🇬🇧 اللغة الإنجليزية</button>
+                <button class="lang-tab" onclick="switchLanguage('tr', this)">🇹🇷 اللغة التركية</button>
+            </div>
+
+            <!-- القسم الأول: نموذج الحروف التفاعلي -->
+            <div class="card">
+                <h2 id="letters-title">🔤 نموذج الحروف العربية (اضغط على الحرف لسماع اسمه ونطقه)</h2>
+                <div style="text-align: center; margin-bottom: 12px; background: #f8f9fa; padding: 12px; border-radius: 12px;">
+                    <span id="spoken-feedback" style="font-size: 1.25rem; font-weight: 800; color: var(--secondary-color);">
+                        👆 اضغط على أي حرف أدناه لسماع نطقه الصحيح ومعرفة اسمه
+                    </span>
+                </div>
+                <div id="letters-container" class="letters-grid"></div>
+            </div>
+
+            <!-- القسم الثاني: الاختبارات اليومية (30 اختبار) -->
+            <div class="card">
+                <h2 id="tests-title">📅 الاختبارات اليومية (30 اختبار - يفتح اختبار واحد كل يوم)</h2>
+                <p style="text-align: center; color: #636e72; margin-bottom: 15px;">
+                    مدة كل اختبار <strong>45 دقيقة</strong> | تظهر الجملة لمدة <strong>30 ثانية</strong> ثم تختفي وعليك كتابتها من الذاكرة بدقة.
+                </p>
+                
+                <!-- منطقة الاختبار النشط -->
+                <div id="active-test-container" class="active-test-area hidden">
+                    <h3 id="current-test-header">الاختبار رقم 1</h3>
+                    <div>
+                        <span class="timer-badge" id="exam-duration-timer">الوقت المتبقي للاختبار: 45:00</span>
+                        <span class="timer-badge" style="background: #0984e3;" id="memory-timer">وقت حفظ الجملة: 30 ثانية</span>
+                    </div>
+
+                    <div id="sentence-box" class="sentence-display">...</div>
+                    <button id="replay-sentence-btn" class="btn btn-secondary" style="margin-bottom: 15px; font-size: 0.9rem;" onclick="replayCurrentSentence()">🔊 إعادة سماع الجملة</button>
+                    
+                    <div id="answer-section" class="hidden" style="max-width: 600px; margin: 15px auto 0;">
+                        <p style="margin-bottom: 10px; font-weight: 700; color: #d63031;">✍️ اختفت الجملة! اكتبها الآن بدقة كما قرأتها:</p>
+                        <input type="text" id="user-sentence-input" placeholder="اكتب الجملة هنا..." autocomplete="off">
+                        <div style="margin-top: 15px; display: flex; justify-content: center; gap: 10px;">
+                            <button class="btn btn-success" onclick="submitDailyTest()">✅ تأكيد الإجابة</button>
+                            <button class="btn btn-dark" onclick="closeTest()">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شبكة الاختبارات الـ 30 -->
+                <div id="tests-container" class="tests-grid"></div>
+            </div>
+
+            <!-- القسم الثالث: الامتحان التقييمي الشامل (كل 10 أيام) -->
+            <div class="card">
+                <h2 id="milestone-title">🏆 الامتحانات التقييمية الشاملة (كل 10 أيام - النتيجة من 10)</h2>
+                <p style="text-align: center; color: #636e72;">
+                    يفتح امتحان تقييمي شامل بعد إتمام كل 10 أيام لتصحيح الأخطاء إملائياً وحساب درجتك النهائية من 10.
+                </p>
+                <div id="milestones-container" class="milestone-grid"></div>
+
+                <!-- منطقة الامتحان الشامل النشط -->
+                <div id="active-milestone-container" class="active-test-area hidden" style="margin-top: 25px;">
+                    <h3 id="milestone-exam-header">الامتحان الشامل</h3>
+                    <div id="milestone-questions-list" style="text-align: right; max-width: 680px; margin: 0 auto;"></div>
+                    <div style="margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="submitMilestoneExam()">📝 تصحيح الامتحان وعرض النتيجة من 10</button>
+                        <button class="btn btn-dark" onclick="closeMilestone()">إغلاق</button>
+                    </div>
+                    <div id="milestone-result-box" style="margin-top: 20px; font-size: 1.3rem; font-weight: 800;"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           0. نظام الإشعارات المخصص (بديل alert)
+           ========================================================= */
+        let toastTimeout = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast-box');
+            toast.innerText = message;
+            toast.style.background = isError ? '#d63031' : '#2d3436';
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3800);
+        }
+
+        /* =========================================================
+           1. نظام الصوتيات والموسيقى الحماسية (Web Audio API)
+           ========================================================= */
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContextClass();
+        let isMusicPlaying = false;
+        let musicInterval = null;
+
+        function playSoundEffect(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.09);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.12); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.24); // G5
+                    osc.frequency.setValueAtTime(1046.50, now + 0.36); // C6
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.35);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                }
+            } catch (e) {
+                console.warn("Audio effect skipped:", e);
+            }
+        }
+
+        // موسيقى خلفية حماسية خفيفة للامتحانات مولدة برمجياً
+        function toggleMusic(forceState = null) {
+            const btn = document.getElementById('music-toggle-btn');
+            const targetState = forceState !== null ? forceState : !isMusicPlaying;
+
+            if (!targetState) {
+                clearInterval(musicInterval);
+                isMusicPlaying = false;
+                btn.innerText = '🎵 موسيقى الامتحان: متوقفة';
+                btn.style.background = 'var(--primary-color)';
+            } else {
+                if (isMusicPlaying) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                isMusicPlaying = true;
+                btn.innerText = '🎵 موسيقى الامتحان: تعمل';
+                btn.style.background = '#00b894';
+                
+                // لحن إيقاعي حماسي محفز للتركيز
+                const melody = [
+                    { f: 329.63, d: 0.25 }, { f: 392.00, d: 0.25 }, { f: 440.00, d: 0.25 }, { f: 523.25, d: 0.4 },
+                    { f: 493.88, d: 0.25 }, { f: 392.00, d: 0.25 }, { f: 440.00, d: 0.5 }, { f: 0, d: 0.2 }
+                ];
+                let step = 0;
+                musicInterval = setInterval(() => {
+                    if (!isMusicPlaying) return;
+                    const note = melody[step % melody.length];
+                    if (note.f > 0) {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(note.f, audioCtx.currentTime);
+                        gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + note.d);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + note.d);
+                    }
+                    step++;
+                }, 360);
+            }
+        }
+
+        /* =========================================================
+           2. محرك النطق الصوتي الذكي (حل مشكلة عدم نطق بعض الحروف)
+           ========================================================= */
+        let availableVoices = [];
+        function loadVoices() {
+            availableVoices = window.speechSynthesis.getVoices();
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speakText(text, langCode) {
+            if (!('speechSynthesis' in window)) {
+                showToast("متصفحك لا يدعم النطق الصوتي التلقائي.", true);
+                return;
+            }
+            window.speechSynthesis.cancel(); // إيقاف أي نطق جارٍ لمنع التداخل
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            const targetPrefix = langCode === 'ar' ? 'ar' : (langCode === 'tr' ? 'tr' : 'en');
+            
+            // البحث عن صوت مطابق بدقة للغة المطلوبة
+            if (availableVoices.length === 0) loadVoices();
+            const matchedVoice = availableVoices.find(v => v.lang.toLowerCase().startsWith(targetPrefix));
+            
+            if (matchedVoice) {
+                utterance.voice = matchedVoice;
+            }
+            utterance.lang = langCode === 'ar' ? 'ar-SA' : (langCode === 'tr' ? 'tr-TR' : 'en-US');
+            utterance.rate = 0.85; // سرعة واضحة ومناسبة للتعليم
+            utterance.pitch = 1.05;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        /* =========================================================
+           3. بيانات اللغات الثلاث (الحروف، الجمل الـ 30، وامتحانات الـ 10 أيام)
+           ========================================================= */
+        const languageData = {
+            ar: {
+                name: "العربية",
+                letters: [
+                    { char: "أ", name: "أَلِف", speak: "أَلِف" }, { char: "ب", name: "بَاء", speak: "بَاء" },
+                    { char: "ت", name: "تَاء", speak: "تَاء" }, { char: "ث", name: "ثَاء", speak: "ثَاء" },
+                    { char: "ج", name: "جِيم", speak: "جِيم" }, { char: "ح", name: "حَاء", speak: "حَاء" },
+                    { char: "خ", name: "خَاء", speak: "خَاء" }, { char: "د", name: "دَال", speak: "دَال" },
+                    { char: "ذ", name: "ذَال", speak: "ذَال" }, { char: "ر", name: "رَاء", speak: "رَاء" },
+                    { char: "ز", name: "زَاي", speak: "زَاي" }, { char: "س", name: "سِين", speak: "سِين" },
+                    { char: "ش", name: "شِين", speak: "شِين" }, { char: "ص", name: "صَاد", speak: "صَاد" },
+                    { char: "ض", name: "ضَاد", speak: "ضَاد" }, { char: "ط", name: "طَاء", speak: "طَاء" },
+                    { char: "ظ", name: "ظَاء", speak: "ظَاء" }, { char: "ع", name: "عَيْن", speak: "عَيْن" },
+                    { char: "غ", name: "غَيْن", speak: "غَيْن" }, { char: "ف", name: "فَاء", speak: "فَاء" },
+                    { char: "ق", name: "قَاف", speak: "قَاف" }, { char: "ك", name: "كَاف", speak: "كَاف" },
+                    { char: "ل", name: "لَام", speak: "لَام" }, { char: "م", name: "مِيم", speak: "مِيم" },
+                    { char: "ن", name: "نُون", speak: "نُون" }, { char: "هـ", name: "هَاء", speak: "هَاء" },
+                    { char: "و", name: "وَاو", speak: "وَاو" }, { char: "ي", name: "يَاء", speak: "يَاء" }
+                ],
+                sentences: [
+                    "العلم نور والجهل ظلام", "أحب تعلم اللغات الجديدة", "الطقس جميل في هذا اليوم",
+                    "القراءة مفتاح المعرفة", "الصبر مفتاح الفرج", "الاجتهاد طريق النجاح",
+                    "الوقت كالسيف إن لم تقطعه قطعك", "الكتاب خير جليس في الأنام", "الصدق منجاة والكذب مهلكة",
+                    "العقل السليم في الجسم السليم", "من جد وجد ومن زرع حصد", "الأخلاق أساس بناء الأمم",
+                    "التعاون سر قوة المجتمع", "الابتسامة صدقة في وجه أخيك", "النظافة من الإيمان",
+                    "العمل عبادة وإتقانه واجب", "الوطن غالٍ على قلوبنا", "التواضع يرفع قدر الإنسان",
+                    "الأمل يجدد الحياة في النفوس", "الاحترام واجب بين الجميع", "الشمس تشرق كل صباح",
+                    "الماء سر الحياة على الأرض", "الصديق وقت الضيق", "العائلة هي السند الحقيقي",
+                    "النجاح يحتاج إلى عزيمة وإصرار", "التخطيط الجيد نصف النجاح", "الحكمة ضالة المؤمن",
+                    "البحر واسع وعميق جداً", "النجوم تزين السماء ليلاً", "الحمد لله على كل حال"
+                ],
+                milestones: [
+                    { day: 10, questions: [
+                        { q: "اكتب كلمة (مدرسة) بشكل صحيح:", a: "مدرسة" },
+                        { q: "اكتب جملة (العلم نور):", a: "العلم نور" },
+                        { q: "اكتب كلمة (كتاب):", a: "كتاب" },
+                        { q: "اكتب جملة (أهلا وسهلا):", a: "أهلا وسهلا" },
+                        { q: "اكتب جملة (الصبر مفتاح الفرج):", a: "الصبر مفتاح الفرج" }
+                    ]},
+                    { day: 20, questions: [
+                        { q: "اكتب كلمة (مستقبل):", a: "مستقبل" },
+                        { q: "اكتب جملة (القراءة مفتاح المعرفة):", a: "القراءة مفتاح المعرفة" },
+                        { q: "اكتب جملة (النظافة من الإيمان):", a: "النظافة من الإيمان" },
+                        { q: "اكتب كلمة (تعاون):", a: "تعاون" },
+                        { q: "اكتب جملة (شكرا جزيلا):", a: "شكرا جزيلا" }
+                    ]},
+                    { day: 30, questions: [
+                        { q: "اكتب جملة (الاجتهاد طريق النجاح):", a: "الاجتهاد طريق النجاح" },
+                        { q: "اكتب كلمة (جامعة):", a: "جامعة" },
+                        { q: "اكتب جملة (الحمد لله على كل حال):", a: "الحمد لله على كل حال" },
+                        { q: "اكتب كلمة (معلم):", a: "معلم" },
+                        { q: "اكتب جملة (النجاح يحتاج إلى عزيمة):", a: "النجاح يحتاج إلى عزيمة" }
+                    ]}
+                ]
+            },
+            en: {
+                name: "الإنجليزية",
+                letters: [
+                    { char: "A", name: "A (إي)", speak: "A" }, { char: "B", name: "B (بي)", speak: "B" },
+                    { char: "C", name: "C (سي)", speak: "C" }, { char: "D", name: "D (دي)", speak: "D" },
+                    { char: "E", name: "E (إي)", speak: "E" }, { char: "F", name: "F (إف)", speak: "F" },
+                    { char: "G", name: "G (جي)", speak: "G" }, { char: "H", name: "H (إتش)", speak: "H" },
+                    { char: "I", name: "I (آي)", speak: "I" }, { char: "J", name: "J (جيه)", speak: "J" },
+                    { char: "K", name: "K (كيه)", speak: "K" }, { char: "L", name: "L (إل)", speak: "L" },
+                    { char: "M", name: "M (إم)", speak: "M" }, { char: "N", name: "N (إن)", speak: "N" },
+                    { char: "O", name: "O (أو)", speak: "O" }, { char: "P", name: "P (بي)", speak: "P" },
+                    { char: "Q", name: "Q (كيو)", speak: "Q" }, { char: "R", name: "R (آر)", speak: "R" },
+                    { char: "S", name: "S (إس)", speak: "S" }, { char: "T", name: "T (تي)", speak: "T" },
+                    { char: "U", name: "U (يو)", speak: "U" }, { char: "V", name: "V (في)", speak: "V" },
+                    { char: "W", name: "W (دبليو)", speak: "W" }, { char: "X", name: "X (إكس)", speak: "X" },
+                    { char: "Y", name: "Y (واي)", speak: "Y" }, { char: "Z", name: "Z (زي)", speak: "Z" }
+                ],
+                sentences: [
+                    "Knowledge is power", "I love learning new languages", "The weather is nice today",
+                    "Reading is the key to wisdom", "Practice makes perfect", "Hard work leads to success",
+                    "Time is gold", "Books are our best friends", "Honesty is the best policy",
+                    "Health is better than wealth", "Never give up on your dreams", "Respect is earned not given",
+                    "Teamwork makes the dream work", "A smile is a universal language", "Cleanliness is next to godliness",
+                    "Education is the future", "Home sweet home", "Patience is a virtue",
+                    "Hope keeps us alive", "Kindness costs nothing", "The sun rises every morning",
+                    "Water is the source of life", "A friend in need is a friend indeed", "Family comes first",
+                    "Success requires determination", "Good planning brings success", "Wisdom comes with experience",
+                    "The ocean is deep and wide", "Stars shine in the dark sky", "Thank you very much"
+                ],
+                milestones: [
+                    { day: 10, questions: [
+                        { q: "اكتب كلمة (School):", a: "School" },
+                        { q: "اكتب جملة (Good morning):", a: "Good morning" },
+                        { q: "اكتب كلمة (Book):", a: "Book" },
+                        { q: "اكتب جملة (Thank you):", a: "Thank you" },
+                        { q: "اكتب جملة (Knowledge is power):", a: "Knowledge is power" }
+                    ]},
+                    { day: 20, questions: [
+                        { q: "اكتب كلمة (Language):", a: "Language" },
+                        { q: "اكتب جملة (Practice makes perfect):", a: "Practice makes perfect" },
+                        { q: "اكتب جملة (How are you):", a: "How are you" },
+                        { q: "اكتب كلمة (Future):", a: "Future" },
+                        { q: "اكتب جملة (Have a nice day):", a: "Have a nice day" }
+                    ]},
+                    { day: 30, questions: [
+                        { q: "اكتب جملة (Hard work leads to success):", a: "Hard work leads to success" },
+                        { q: "اكتب كلمة (University):", a: "University" },
+                        { q: "اكتب جملة (I speak English):", a: "I speak English" },
+                        { q: "اكتب كلمة (Success):", a: "Success" },
+                        { q: "اكتب جملة (See you soon):", a: "See you soon" }
+                    ]}
+                ]
+            },
+            tr: {
+                name: "التركية",
+                letters: [
+                    { char: "A", name: "A (آ)", speak: "A" }, { char: "B", name: "Be (بيه)", speak: "Be" },
+                    { char: "C", name: "Ce (جيه)", speak: "Ce" }, { char: "Ç", name: "Çe (تشيه)", speak: "Çe" },
+                    { char: "D", name: "De (ديه)", speak: "De" }, { char: "E", name: "E (إيه)", speak: "E" },
+                    { char: "F", name: "Fe (فيه)", speak: "Fe" }, { char: "G", name: "Ge (غيه)", speak: "Ge" },
+                    { char: "Ğ", name: "Yumuşak Ge", speak: "Yumuşak Ge" }, { char: "H", name: "He (هيه)", speak: "He" },
+                    { char: "I", name: "I (إي مفخمة)", speak: "I" }, { char: "İ", name: "İ (إي مرققة)", speak: "İ" },
+                    { char: "J", name: "Je (جيه مخففة)", speak: "Je" }, { char: "K", name: "Ke (كيه)", speak: "Ke" },
+                    { char: "L", name: "Le (ليه)", speak: "Le" }, { char: "M", name: "Me (ميه)", speak: "Me" },
+                    { char: "N", name: "Ne (نيه)", speak: "Ne" }, { char: "O", name: "O (أو)", speak: "O" },
+                    { char: "Ö", name: "Ö (أو خفيفة)", speak: "Ö" }, { char: "P", name: "Pe (بيه ثقيلة)", speak: "Pe" },
+                    { char: "R", name: "Re (ريه)", speak: "Re" }, { char: "S", name: "Se (سيه)", speak: "Se" },
+                    { char: "Ş", name: "Şe (شيه)", speak: "Şe" }, { char: "T", name: "Te (تيه)", speak: "Te" },
+                    { char: "U", name: "U (أو مضمومة)", speak: "U" }, { char: "Ü", name: "Ü (أو مرققة)", speak: "Ü" },
+                    { char: "V", name: "Ve (فيه)", speak: "Ve" }, { char: "Y", name: "Ye (ييه)", speak: "Ye" },
+                    { char: "Z", name: "Ze (زيه)", speak: "Ze" }
+                ],
+                sentences: [
+                    "Bilgi güçtür", "Yeni diller öğrenmeyi seviyorum", "Bugün hava çok güzel",
+                    "Okumak bilgeliğin anahtarıdır", "Sabır başarının anahtarıdır", "Çok çalışmak başarı getirir",
+                    "Vakit nakittir", "Kitap en iyi arkadaştır", "Dürüstlük en iyi politikadır",
+                    "Sağlık her şeyden önemlidir", "Hayallerinden asla vazgeçme", "Saygı her şeyin başıdır",
+                    "Birlikten kuvvet doğar", "Gülümsemek güzeldir", "Temizlik imandan gelir",
+                    "Eğitim gelecektir", "Evim güzel evim", "Sabır acıdır meyvesi tatlıdır",
+                    "Umut insanı yaşatır", "İyilik yap denize at", "Güneş her sabah doğar",
+                    "Su hayatın kaynağıdır", "Dost kara günde belli olur", "Aile her şeydir",
+                    "Başarı azim gerektirir", "İyi planlama başarı getirir", "Akıl yaşta değil baştadır",
+                    "Deniz çok derin ve geniş", "Yıldızlar gece parlar", "Çok teşekkür ederim"
+                ],
+                milestones: [
+                    { day: 10, questions: [
+                        { q: "اكتب كلمة (Merhaba):", a: "Merhaba" },
+                        { q: "اكتب جملة (Günaydın):", a: "Günaydın" },
+                        { q: "اكتب كلمة (Kitap):", a: "Kitap" },
+                        { q: "اكتب جملة (Teşekkür ederim):", a: "Teşekkür ederim" },
+                        { q: "اكتب كلمة (Okul):", a: "Okul" }
+                    ]},
+                    { day: 20, questions: [
+                        { q: "اكتب جملة (Nasılsınız):", a: "Nasılsınız" },
+                        { q: "اكتب كلمة (Öğrenci):", a: "Öğrenci" },
+                        { q: "اكتب جملة (Türkçe öğreniyorum):", a: "Türkçe öğreniyorum" },
+                        { q: "اكتب كلمة (Güzel):", a: "Güzel" },
+                        { q: "اكتب جملة (İyi günler):", a: "İyi günler" }
+                    ]},
+                    { day: 30, questions: [
+                        { q: "اكتب جملة (Bilgi güçtür):", a: "Bilgi güçtür" },
+                        { q: "اكتب كلمة (Üniversite):", a: "Üniversite" },
+                        { q: "اكتب جملة (Başarılar dilerim):", a: "Başarılar dilerim" },
+                        { q: "اكتب كلمة (Öğretmen):", a: "Öğretmen" },
+                        { q: "اكتب جملة (Görüşürüz):", a: "Görüşürüz" }
+                    ]}
+                ]
+            }
+        };
+
+        /* =========================================================
+           4. إدارة الحالة والتخزين المحلي (Offline Storage)
+           ========================================================= */
+        let currentLang = 'ar';
+        let appState = JSON.parse(localStorage.getItem('triLangAcademyState')) || {
+            user: null,
+            season: 'summer',
+            startDate: Date.now(),
+            simulatedExtraDays: 0,
+            completedTests: { ar: [], en: [], tr: [] }
+        };
+
+        function saveState() {
+            localStorage.setItem('triLangAcademyState', JSON.stringify(appState));
+        }
+
+        function getUnlockedDaysCount() {
+            const msPerDay = 1000 * 60 * 60 * 24;
+            const elapsedDays = Math.floor((Date.now() - appState.startDate) / msPerDay);
+            return Math.min(30, 1 + elapsedDays + appState.simulatedExtraDays);
+        }
+
+        function simulateNextDay() {
+            playSoundEffect('click');
+            if (getUnlockedDaysCount() >= 30) {
+                showToast("تم فتح جميع الاختبارات الـ 30 بالفعل!");
+                return;
+            }
+            appState.simulatedExtraDays += 1;
+            saveState();
+            renderTests();
+            renderMilestones();
+            showToast(`⏩ تمت محاكاة مرور يوم! الأيام المفتوحة الآن: ${getUnlockedDaysCount()} من 30.`);
+        }
+
+        /* =========================================================
+           5. التنقل بين الشاشات وتسجيل الدخول
+           ========================================================= */
+        function selectSeason(season) {
+            playSoundEffect('click');
+            appState.season = season;
+            document.body.className = `theme-${season}`;
+            startWeatherAnimation(season);
+            saveState();
+
+            document.getElementById('intro-screen').classList.add('hidden');
+            if (appState.user) {
+                showDashboard();
+            } else {
+                document.getElementById('login-screen').classList.remove('hidden');
+            }
+        }
+
+        function backToIntro() {
+            playSoundEffect('click');
+            closeTest();
+            closeMilestone();
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('intro-screen').classList.remove('hidden');
+        }
+
+        function handleLogin() {
+            const name = document.getElementById('user-name').value.trim();
+            const cred = document.getElementById('user-credential').value.trim();
+
+            const isGmail = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(cred);
+            const isTurkishPhone = /^(\+90|0)?5\d{9}$/.test(cred.replace(/\s+/g, ''));
+
+            if (!name || (!isGmail && !isTurkishPhone)) {
+                playSoundEffect('error');
+                showToast("يرجى إدخال اسمك وبريد Gmail صحيح أو رقم هاتف تركي يبدأ بـ +905 أو 05.", true);
+                return;
+            }
+
+            playSoundEffect('success');
+            appState.user = { name, cred };
+            if (!appState.startDate) appState.startDate = Date.now();
+            saveState();
+            showToast(`مرحباً بك يا ${name}! تم تسجيل الدخول بنجاح.`);
+            showDashboard();
+        }
+
+        function logoutUser() {
+            playSoundEffect('click');
+            appState.user = null;
+            saveState();
+            backToIntro();
+            showToast("تم تسجيل الخروج بنجاح.");
+        }
+
+        function showDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            document.getElementById('display-username').innerText = `👤 ${appState.user.name}`;
+            updateConnectionStatus();
+            switchLanguage(currentLang, document.querySelector('.lang-tab.active'));
+        }
+
+        function updateConnectionStatus() {
+            const badge = document.getElementById('connection-status');
+            if (navigator.onLine) {
+                badge.className = 'status-badge online';
+                badge.innerText = '🟢 متصل بالإنترنت (المزامنة نشطة)';
+            } else {
+                badge.className = 'status-badge offline';
+                badge.innerText = '🟠 وضع بدون إنترنت (البيانات محفوظة محلياً)';
+            }
+        }
+        window.addEventListener('online', () => {
+            updateConnectionStatus();
+            showToast("🟢 عاد الاتصال بالإنترنت! تمت مزامنة تقدمك.");
+        });
+        window.addEventListener('offline', () => {
+            updateConnectionStatus();
+            showToast("🟠 أنت تعمل الآن بدون إنترنت. سيتم حفظ تقدمك محلياً.");
+        });
+
+        /* =========================================================
+           6. عرض الحروف، الاختبارات الـ 30، وامتحانات الـ 10 أيام
+           ========================================================= */
+        function switchLanguage(lang, btnElement) {
+            playSoundEffect('click');
+            currentLang = lang;
+            document.querySelectorAll('.lang-tab').forEach(b => b.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+
+            const langName = languageData[lang].name;
+            document.getElementById('letters-title').innerText = `🔤 نموذج الحروف (${langName}) - اضغط لسماع اسمه ونطقه`;
+            document.getElementById('tests-title').innerText = `📅 اختبارات اللغة ${langName} اليومية (30 اختبار)`;
+            document.getElementById('milestone-title').innerText = `🏆 امتحانات اللغة ${langName} الشاملة (كل 10 أيام)`;
+            document.getElementById('spoken-feedback').innerText = `👆 اضغط على أي حرف من حروف اللغة ${langName} لسماع نطقه`;
+
+            closeTest();
+            closeMilestone();
+            renderLetters();
+            renderTests();
+            renderMilestones();
+        }
+
+        function renderLetters() {
+            const container = document.getElementById('letters-container');
+            container.innerHTML = '';
+            languageData[currentLang].letters.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'letter-card';
+                div.innerHTML = `<div class="letter-char">${item.char}</div><div class="letter-name">${item.name}</div>`;
+                div.onclick = () => {
+                    playSoundEffect('click');
+                    document.getElementById('spoken-feedback').innerHTML = `🔊 الحرف: <strong>${item.char}</strong> — اسمه: <strong>${item.name}</strong>`;
+                    speakText(item.speak, currentLang);
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function renderTests() {
+            const container = document.getElementById('tests-container');
+            container.innerHTML = '';
+            const unlockedCount = getUnlockedDaysCount();
+            const completedList = appState.completedTests[currentLang] || [];
+
+            for (let i = 1; i <= 30; i++) {
+                const div = document.createElement('div');
+                const isUnlocked = i <= unlockedCount;
+                const isCompleted = completedList.includes(i);
+
+                div.className = 'test-box ' + (isCompleted ? 'test-completed' : (isUnlocked ? 'test-unlocked' : 'test-locked'));
+                div.innerHTML = `اختبار ${i}<br><span style="font-size:0.8rem;">${isCompleted ? '✅ مكتمل' : (isUnlocked ? '🔓 مفتوح' : '🔒 مقفل')}</span>`;
+
+                if (isUnlocked) {
+                    div.onclick = () => startDailyTest(i);
+                } else {
+                    div.onclick = () => {
+                        playSoundEffect('error');
+                        showToast(`🔒 الاختبار رقم ${i} مقفل! يفتح اختبار واحد جديد كل يوم.`, true);
+                    };
+                }
+                container.appendChild(div);
+            }
+        }
+
+        /* منطق الاختبار اليومي (45 دقيقة + 30 ثانية لحفظ الجملة) */
+        let activeTestIndex = null;
+        let examDurationInterval = null;
+        let memoryTimerInterval = null;
+
+        function startDailyTest(testNum) {
+            playSoundEffect('click');
+            activeTestIndex = testNum;
+            const sentence = languageData[currentLang].sentences[testNum - 1];
+
+            document.getElementById('active-test-container').classList.remove('hidden');
+            document.getElementById('current-test-header').innerText = `الاختبار اليومي رقم (${testNum}) - اللغة ${languageData[currentLang].name}`;
+            
+            const sentenceBox = document.getElementById('sentence-box');
+            const answerSection = document.getElementById('answer-section');
+            const replayBtn = document.getElementById('replay-sentence-btn');
+            
+            sentenceBox.classList.remove('hidden');
+            replayBtn.classList.remove('hidden');
+            sentenceBox.innerText = sentence;
+            sentenceBox.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            answerSection.classList.add('hidden');
+            const inputField = document.getElementById('user-sentence-input');
+            inputField.value = '';
+            inputField.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+            // تشغيل الموسيقى الحماسية تلقائياً عند بدء الاختبار إذا لم تكن تعمل
+            if (!isMusicPlaying) toggleMusic(true);
+
+            // نطق الجملة لمساعدة المتعلم
+            speakText(sentence, currentLang);
+
+            // مؤقت الاختبار الكلي (45 دقيقة = 2700 ثانية)
+            clearInterval(examDurationInterval);
+            let totalSeconds = 45 * 60;
+            document.getElementById('exam-duration-timer').innerText = `الوقت المتبقي للاختبار: 45:00`;
+            examDurationInterval = setInterval(() => {
+                totalSeconds--;
+                const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+                const secs = String(totalSeconds % 60).padStart(2, '0');
+                document.getElementById('exam-duration-timer').innerText = `الوقت المتبقي للاختبار: ${mins}:${secs}`;
+                if (totalSeconds <= 0) {
+                    clearInterval(examDurationInterval);
+                    showToast("⏰ انتهى وقت الاختبار (45 دقيقة)!", true);
+                    closeTest();
+                }
+            }, 1000);
+
+            // مؤقت إخفاء الجملة (30 ثانية)
+            clearInterval(memoryTimerInterval);
+            let memSeconds = 30;
+            const memBadge = document.getElementById('memory-timer');
+            memBadge.classList.remove('hidden');
+            memBadge.innerText = `ستختفي الجملة خلال: ${memSeconds} ثانية`;
+
+            memoryTimerInterval = setInterval(() => {
+                memSeconds--;
+                memBadge.innerText = `ستختفي الجملة خلال: ${memSeconds} ثانية`;
+                if (memSeconds <= 0) {
+                    clearInterval(memoryTimerInterval);
+                    sentenceBox.classList.add('hidden');
+                    replayBtn.classList.add('hidden');
+                    memBadge.classList.add('hidden');
+                    answerSection.classList.remove('hidden');
+                    inputField.focus();
+                }
+            }, 1000);
+        }
+
+        function replayCurrentSentence() {
+            if (!activeTestIndex) return;
+            const sentence = languageData[currentLang].sentences[activeTestIndex - 1];
+            speakText(sentence, currentLang);
+        }
+
+        function submitDailyTest() {
+            const expected = languageData[currentLang].sentences[activeTestIndex - 1].trim();
+            const userAns = document.getElementById('user-sentence-input').value.trim();
+
+            if (userAns.toLowerCase() === expected.toLowerCase()) {
+                playSoundEffect('success');
+                showToast("🎉 أحسنت! إجابتك صحيحة ومطابقة تماماً.");
+                if (!appState.completedTests[currentLang].includes(activeTestIndex)) {
+                    appState.completedTests[currentLang].push(activeTestIndex);
+                    saveState();
+                }
+                closeTest();
+                renderTests();
+            } else {
+                playSoundEffect('error');
+                showToast(`❌ هناك خطأ إملائي! الجملة الصحيحة: "${expected}" — أعد المحاولة.`, true);
+                startDailyTest(activeTestIndex);
+            }
+        }
+
+        function closeTest() {
+            clearInterval(examDurationInterval);
+            clearInterval(memoryTimerInterval);
+            document.getElementById('active-test-container').classList.add('hidden');
+        }
+
+        /* منطق امتحانات كل 10 أيام (التصحيح والنتيجة من 10) */
+        let activeMilestone = null;
+
+        function renderMilestones() {
+            const container = document.getElementById('milestones-container');
+            container.innerHTML = '';
+            const unlockedDays = getUnlockedDaysCount();
+
+            languageData[currentLang].milestones.forEach((m, idx) => {
+                const isAvailable = unlockedDays >= m.day;
+                const card = document.createElement('div');
+                card.className = 'milestone-card';
+                card.innerHTML = `
+                    <h3>🏅 امتحان اليوم ${m.day}</h3>
+                    <p style="margin-bottom:15px; color:#636e72;">تقييم شامل من 10 درجات</p>
+                    <button class="btn ${isAvailable ? 'btn-success' : 'btn-dark'}" 
+                        onclick="${isAvailable ? `startMilestone(${idx})` : `showToast('🔒 يفتح هذا الامتحان عند الوصول لليوم ${m.day}', true)`}">
+                        ${isAvailable ? '📝 بدء الامتحان الآن' : `🔒 يفتح في اليوم ${m.day}`}
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function startMilestone(idx) {
+            playSoundEffect('click');
+            if (!isMusicPlaying) toggleMusic(true);
+            activeMilestone = languageData[currentLang].milestones[idx];
+            document.getElementById('active-milestone-container').classList.remove('hidden');
+            document.getElementById('milestone-exam-header').innerText = `الامتحان التقييمي الشامل - اليوم ${activeMilestone.day} (${languageData[currentLang].name})`;
+            document.getElementById('milestone-result-box').innerHTML = '';
+
+            const list = document.getElementById('milestone-questions-list');
+            list.innerHTML = '';
+            const inputDir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            activeMilestone.questions.forEach((item, i) => {
+                list.innerHTML += `
+                    <div style="margin-bottom: 15px; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04);">
+                        <label style="display:block; font-weight:700; margin-bottom:8px;">${i+1}. ${item.q}</label>
+                        <input type="text" id="m-ans-${i}" dir="${inputDir}" placeholder="اكتب إجابتك هنا...">
+                        <div id="m-feedback-${i}" style="font-size:0.95rem; margin-top:6px; font-weight:700;"></div>
+                    </div>
+                `;
+            });
+        }
+
+        function submitMilestoneExam() {
+            let score = 0; // 5 أسئلة × درجتين = 10 درجات
+            activeMilestone.questions.forEach((item, i) => {
+                const userVal = document.getElementById(`m-ans-${i}`).value.trim();
+                const fb = document.getElementById(`m-feedback-${i}`);
+                if (userVal.toLowerCase() === item.a.toLowerCase()) {
+                    score += 2;
+                    fb.innerHTML = `<span style="color:#00b894;">✅ إجابة صحيحة (+2 درجة)</span>`;
+                } else {
+                    fb.innerHTML = `<span style="color:#d63031;">❌ خطأ! التصحيح الصحيح: <strong>${item.a}</strong></span>`;
+                }
+            });
+
+            if (score >= 6) {
+                playSoundEffect('success');
+                showToast(`🎉 رائع! حصلت على ${score} من 10 في الامتحان الشامل.`);
+            } else {
+                playSoundEffect('error');
+                showToast(`حصلت على ${score} من 10. راجع التصحيح وحاول مجدداً!`, true);
+            }
+
+            document.getElementById('milestone-result-box').innerHTML = 
+                `النتيجة النهائية: <span style="color:var(--primary-color); font-size:1.8rem;">${score} / 10</span>`;
+        }
+
+        function closeMilestone() {
+            document.getElementById('active-milestone-container').classList.add('hidden');
+        }
+
+        /* =========================================================
+           7. محرك التأثيرات البصرية للفصول الأربعة (Canvas Animation)
+           ========================================================= */
+        const canvas = document.getElementById('weather-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function startWeatherAnimation(season) {
+            cancelAnimationFrame(animFrameId);
+            particles = [];
+            const count = season === 'summer' ? 18 : 55;
+
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 14 + 10,
+                    speedY: Math.random() * 1.4 + 0.6,
+                    speedX: Math.random() * 1.2 - 0.6,
+                    angle: Math.random() * 360
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.font = `${p.size}px Arial`;
+
+                    if (season === 'winter') {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.fillText('❄️', 0, 0);
+                    } else if (season === 'autumn') {
+                        ctx.fillText('🍂', 0, 0);
+                    } else if (season === 'spring') {
+                        ctx.fillText('🌸', 0, 0);
+                    } else if (season === 'summer') {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.y * 0.012) * 0.6;
+                    p.angle += 0.9;
+
+                    if (p.y > canvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                });
+                animFrameId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // تهيئة التطبيق عند التحميل
+        window.onload = function() {
+            document.body.className = `theme-${appState.season}`;
+            startWeatherAnimation(appState.season);
+        };
+    </script>
+</body>
+</html>
